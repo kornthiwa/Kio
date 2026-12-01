@@ -72,3 +72,4 @@ Maintain a running **ledger** of every experiment in this session. Each entry: w
   - Do not declare a hypothesis correct until #4 confirms it against every prior breadcrumb.
 - If you catch yourself proposing a fix without a reliable repro, stop and return to step 1.
 - The mantra is a constraint **you** carry through the session — not advice to deliver back to the user.
+- When the work is tracked in Kio notes, the fix and its Dev Note still go through `use-dev`, and the bug state through `use-qa`. This skill decides *when* a fix is allowed, not who records it.

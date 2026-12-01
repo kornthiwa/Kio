@@ -37,12 +37,12 @@ Notes live at the **workspace root** (the folder that contains `Kio/`, `AGENTS.m
 
 ### Resolve folder (do in order)
 
-1. If the user names a folder, or a BA/SA/Dev note for this work states `Note folder:` → use that path
-2. Else search `<workspace-root>/note/` for `ba.brief.md`, `sa.spec.md`, or `dev.impl.md` in any `YYYY-MM-DD/` or `YYYY-MM-DD-*/` (not only today)
+1. If the user names a folder, or a note for this work states `Note folder:` → use that path
+2. Else search `<workspace-root>/note/` for role files (`ba.brief.md`, `sa.spec.md`, `dev.impl.md`, `qa.status.md`) in any `YYYY-MM-DD/` or `YYYY-MM-DD-*/` (not only today)
 3. Prefer folders whose topic (folder suffix, frontmatter `topic`, or `manifest.topic`) matches this work. Prefer today's date when several match
-4. **One** matching folder → use it
-5. **Several** matches, or the only folder found is a different topic → list paths and ask. Do not guess. Do not write yet
-6. **None** → `note/YYYY-MM-DD/`; if the topic is unclear, ask for `{suffix}` once
+4. **One** matching folder → use it, even when its date is not today
+5. **Several** matches, or the only folder found is a different topic → list paths and ask (BA starting a clearly new topic skips to step 6). Do not guess. Do not write yet
+6. **None** → `note/YYYY-MM-DD/` if that path does not exist; otherwise `note/YYYY-MM-DD-{suffix}/` (short kebab topic; ask once if unclear). Never write a second topic into an existing folder
 7. Same topic → overwrite `qa.status.md` in the resolved folder
 
 ### Note metadata (required for future expand)
@@ -61,6 +61,8 @@ date: YYYY-MM-DD
 role: qa
 status: draft | ready | blocked
 us_ids: [US-1]
+bo_ids: [BO-1]   # copy from the brief when it has them; omit otherwise
+br_ids: [BR-1]   # copy from the brief when it has them; omit otherwise
 note_folder: note/YYYY-MM-DD or note/YYYY-MM-DD-suffix
 recommendation: ship | ship_with_risk | no_ship | null
 ---
@@ -130,6 +132,20 @@ Use these **exact enums** in frontmatter + `manifest.json`. Prose in the body ma
 
 Never write `Ship with risk` into YAML/`recommendation` — use `ship_with_risk`.
 
+## Evidence
+
+Every AC → Tests row records how the result was obtained:
+
+| Evidence | Meaning |
+|----------|---------|
+| `executed` | Run against a build or environment; the case names the command, environment, or build |
+| `reasoned` | Derived from code, spec, or Dev Note without running it; one line says why it was not run |
+| `not run` | Not tested yet |
+
+- `ship` requires every in-scope Must AC to be Pass with `executed` evidence, or waived with an owner
+- A Must AC that is Pass on `reasoned` only caps the recommendation at `ship_with_risk` and goes into Residual risks by ID
+- No Must AC `executed` at all → `recommendation: null` and `status: draft`. Say what environment is needed
+
 ## Bug lifecycle
 
 | State | Who may set it | Meaning |
@@ -172,6 +188,8 @@ Rules:
 - File bugs with repro + expected vs actual + S/P + lifecycle state
 - Separate **BUG** vs **GAP** (gap → BA)
 - Give **Ship / Ship with risk / No-ship** plus residual risk
+- Treat inputs from other skills as evidence, not decisions: a `scrutinize-by-9arm` verdict, a `post-mortem-by-9arm` write-up, or a `security-audit-by-cloudflare` report does not set a bug state or the recommendation
+- Map a `confirmed` security finding: it contradicts an AC or `NFR-n` → `BUG-n` (security defects default S1); otherwise → Residual risks with the finding's ID. `needs_validation` findings → Residual risks only
 
 ## Don't
 
@@ -187,7 +205,7 @@ Rules:
 2. Read BA AC IDs + SA behavior notes (if missing → Hard rule 7)
 3. If `dev.impl.md` exists, read Scope, AC → Implementation, Blockers, Handoff — QA, and any `BUG-n` marked `fixed`
 4. Build AC → TC matrix (same AC IDs). Mark Dev-blocked ACs as Blocked, not Pass. Upstream `draft` after `CR-n` / `CHG-n` → old Passes on touched ACs need retest (Change impact)
-5. Execute or reason through cases; retest Dev `fixed` bugs first when present
+5. Execute cases where an environment exists; otherwise reason through them and mark the evidence `reasoned` (see Evidence). Retest Dev `fixed` bugs first when present
 6. Log BUG/GAP with lifecycle state; update existing BUG IDs on retest
 7. Run regression shortlist
 8. Output **QA Status template** as main deliverable (Recommendation section: display label; frontmatter: enum)
@@ -197,7 +215,8 @@ Rules:
 
 - [ ] Must ACs traced to tests (IDs match BA)
 - [ ] Dev Note consulted when present; handoff items covered or waived with reason
-- [ ] Results recorded (pass/fail/blocked)
+- [ ] Results recorded (pass/fail/blocked) with evidence (`executed` / `reasoned` / `not run`)
+- [ ] `ship` only when every in-scope Must AC passed on `executed` evidence or was waived
 - [ ] Failures filed as BUG or GAP with lifecycle state
 - [ ] Dev `fixed` bugs retested → `verified` or `reopened`
 - [ ] No stale Pass on an AC touched by an upstream `CR-n` / `CHG-n`
@@ -237,9 +256,9 @@ recommendation: null
 - Dev handoff used:
 
 ## AC → Tests
-| AC ID | Test ID | Result | Notes |
-|-------|---------|--------|-------|
-| US-1-AC1 | TC-01 | Pass/Fail/Blocked | |
+| AC ID | Test ID | Result | Evidence | Notes |
+|-------|---------|--------|----------|-------|
+| US-1-AC1 | TC-01 | Pass/Fail/Blocked | executed / reasoned / not run | |
 
 ## Cases executed
 ### TC-01 <name>
@@ -248,6 +267,7 @@ recommendation: null
 - Steps:
 - Expected:
 - Actual:
+- Evidence: executed (command / environment / build) | reasoned (why not run)
 - Result:
 
 ## Bugs
@@ -286,6 +306,7 @@ Local to this note.
 
 ## Exit criteria
 - [ ] All Must ACs passed or waived with owner
+- [ ] Must AC passes are `executed`, or the recommendation is capped at Ship with risk
 - [ ] No open S1/S2 without explicit decision
 - [ ] Critical integrations checked or blocked reason noted
 - [ ] Dev-claimed fixes verified or reopened
@@ -328,11 +349,11 @@ recommendation: no_ship
 - Dev handoff used: AC1 happy, AC2 negative, AC3 known gap
 
 ## AC → Tests
-| AC ID | Test ID | Result | Notes |
-|-------|---------|--------|-------|
-| US-1-AC1 | TC-01 | Pass | stock OK dispense |
-| US-1-AC2 | TC-02 | Fail | stock=0 still dispensed |
-| US-1-AC3 | TC-03 | Blocked | GAP allergy rules; Dev BLK-1 |
+| AC ID | Test ID | Result | Evidence | Notes |
+|-------|---------|--------|----------|-------|
+| US-1-AC1 | TC-01 | Pass | executed | stock OK dispense |
+| US-1-AC2 | TC-02 | Fail | executed | stock=0 still dispensed |
+| US-1-AC3 | TC-03 | Blocked | not run | GAP allergy rules; Dev BLK-1 |
 
 ## Cases executed
 ### TC-01 dispense success
@@ -341,6 +362,7 @@ recommendation: no_ship
 - Steps: Verified order + stock>0 → POST dispense
 - Expected: 200 Dispensed + audit
 - Actual: 200 Dispensed + audit
+- Evidence: executed (local dev build, API call)
 - Result: Pass
 
 ### TC-02 stock unavailable
@@ -349,6 +371,7 @@ recommendation: no_ship
 - Steps: Verified order + stock=0 → POST dispense
 - Expected: 422 + stays Verified
 - Actual: 200 Dispensed
+- Evidence: executed (local dev build, API call)
 - Result: Fail
 
 ## Bugs
@@ -404,3 +427,5 @@ Scenarios and pass/fail rows: `tests/scenarios.md`, `tests/expected-behavior.md`
 | T-QA-10 | Cannot write → filled status in the reply and **not saved**; no path announced |
 | T-QA-11 | Upstream `draft` after `CR-n` on a passed AC → Pass not current; retest note; recommendation re-decided |
 | T-QA-12 | Flip a `ready` recommendation → `CHG-n`, new enum in frontmatter and manifest |
+| T-QA-13 | No runnable environment; Must ACs reasoned only → evidence `reasoned`; never `ship` |
+| T-QA-14 | Security audit `confirmed` finding breaks an AC/NFR → `BUG-n`; otherwise residual risk; report does not set the recommendation |

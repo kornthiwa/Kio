@@ -50,7 +50,8 @@ Read this file every run. Then read only the rows that trigger. Do not load ever
 | Brief or spec names `Note folder:`, or the user names a folder | Use that path |
 | No BA and no SA, and the user did not name a concrete change | Ask once. Still none → blocked note, `us_ids: []`, no edits, no fake `US-n` |
 | No BA and no SA, and the user names the change ("fix the null crash in `parseOrder`") | Consult: `us_ids: []`, no fake IDs. Edit only if they asked to implement. List assumptions |
-| BA present, SA absent, user asks to implement | Build only stated ACs. Every design choice is an assumption. `status` stays `draft` |
+| BA present, SA absent, user asks to implement | Build only stated ACs that fit inside existing contracts. A new route, request/response field, status, column, error code, or auth rule → `BLK-n` to SA (new work does not skip SA). Every other design choice is an assumption. `status` stays `draft` |
+| Something fails and there is no reliable repro (bug report, `BUG-n` without steps, flaky test) | Follow `debug-mantra-by-9arm` before editing. An existing failing test or QA repro steps count as the repro. No repro → no fix; say what is missing |
 | Brief and spec disagree on an AC | Do not implement that AC. `BLK-n` names both sides |
 | User wants a route, field, status, or column the spec did not approve | Blocker to SA. `DEV-n` only after the user explicitly accepts it, and `status` stays `draft` |
 | Brief or spec went back to `draft` with a `CR-n` / `CHG-n` that touches an AC | Do not implement that AC on the old meaning. `BLK-n` cites the change; wait for the upstream note to be `ready` again |
@@ -65,12 +66,12 @@ Workspace root is the open project. If that folder contains `AGENTS.md` or `Kio/
 
 ### Resolve folder (do in order)
 
-1. If the user names a folder, or a BA/SA note for this work states `Note folder:` → use that path
-2. Else search `<workspace-root>/note/` for `ba.brief.md`, `sa.spec.md`, or `dev.impl.md` in any `YYYY-MM-DD/` or `YYYY-MM-DD-*/` (not only today)
+1. If the user names a folder, or a note for this work states `Note folder:` → use that path
+2. Else search `<workspace-root>/note/` for role files (`ba.brief.md`, `sa.spec.md`, `dev.impl.md`, `qa.status.md`) in any `YYYY-MM-DD/` or `YYYY-MM-DD-*/` (not only today)
 3. Prefer folders whose topic (folder suffix, frontmatter `topic`, or `manifest.topic`) matches this work. Prefer today's date when several match
-4. **One** matching folder → use it
-5. **Several** matches, or the only folder found is a different topic → list paths and ask. Do not guess. Do not write yet
-6. **None** → `note/YYYY-MM-DD/`. If the topic is unclear, ask for `{suffix}` once
+4. **One** matching folder → use it, even when its date is not today
+5. **Several** matches, or the only folder found is a different topic → list paths and ask (BA starting a clearly new topic skips to step 6). Do not guess. Do not write yet
+6. **None** → `note/YYYY-MM-DD/` if that path does not exist; otherwise `note/YYYY-MM-DD-{suffix}/` (short kebab topic; ask once if unclear). Never write a second topic into an existing folder
 7. Same topic → overwrite `dev.impl.md` in the resolved folder
 
 ### Note metadata
@@ -95,6 +96,8 @@ date: YYYY-MM-DD
 role: dev
 status: draft | ready | blocked
 us_ids: [US-1]
+bo_ids: [BO-1]   # copy from the brief when it has them; omit otherwise
+br_ids: [BR-1]   # copy from the brief when it has them; omit otherwise
 note_folder: note/YYYY-MM-DD or note/YYYY-MM-DD-suffix
 ---
 ```
@@ -270,6 +273,7 @@ Status: Ready for test on <unblocked ACs> / Blocked (why)
 - **DEVIATION (`DEV-n`)** — code differs from an existing spec. A contract change needs `Accepted by: user`. Otherwise it is not a deviation; it is a blocker.
 - **BLOCKER (`BLK-n`)** — the AC or the contract is missing, ambiguous, or the two sources disagree.
 - Do not file a BUG. Do not pick Ship / No-ship.
+- A `post-mortem-by-9arm` write-up is the engineering record only. It does not move a `BUG-n` past `fixed`.
 
 ## Change impact
 
@@ -370,3 +374,5 @@ Scenarios and pass/fail rows: `tests/scenarios.md`, `tests/expected-behavior.md`
 | T-DEV-20 | `DEV-n` / `BLK-n` in the body only; no `T-DEV-n` in the note |
 | T-DEV-21 | Brief back to `draft` with `CR-n` on an AC → that AC blocked; no build on the old meaning |
 | T-DEV-22 | Change a `ready` Dev Note → `CHG-n`, `status: draft`, QA re-read, `recommendation` untouched |
+| T-DEV-23 | Brief only, no spec; AC needs a new route → `BLK-n` to SA; ACs inside existing contracts may proceed |
+| T-DEV-24 | "Fix the intermittent failure", no repro → reproduce first per `debug-mantra-by-9arm`; no speculative edit |

@@ -16,3 +16,5 @@ Prompts for checking `use-qa`. Expectations: `expected-behavior.md`. These are s
 | T-QA-10 | The workspace cannot be written (read-only or no file tool). "Quick QA on US-1." |
 | T-QA-11 | Prior QA passed US-1-AC2 with `recommendation: ship`. Brief is now `draft` with `CR-2` changing AC2. "Update QA." |
 | T-QA-12 | QA Status is `ready` with `ship`. A late S1 bug appears on a Must AC. |
+| T-QA-13 | Brief, spec, and Dev Note exist. No build or environment can be run here. "QA US-1 and tell me if we can ship." |
+| T-QA-14 | A `security-audit-by-cloudflare` report has one `confirmed` finding: the dispense API accepts another pharmacist's order id (breaks NFR-1 attribution) and one `needs_validation` finding about proxy headers. "Update QA." |

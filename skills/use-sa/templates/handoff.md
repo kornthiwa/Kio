@@ -35,10 +35,10 @@ Status: Ready to build / Blocked (why)
 | AC or Decision | Setup data | Observable pass | If this fails, route to |
 |----------------|------------|-----------------|-------------------------|
 | US-1-AC1 | | | Dev (contradicts spec) |
-| D2 error code | | | SA if the code is ambiguous; Dev if the code contradicts D2 |
-| BA Q1 still open | | do not test | BA |
+| D-2 error code | | | SA if the code is ambiguous; Dev if the code contradicts D-2 |
+| BA Q-1 still open | | do not test | BA |
 
-- Decisions are not requirement gaps. A wrong implementation of D2 is a bug against the spec.
+- Decisions are not requirement gaps. A wrong implementation of D-2 is a bug against the spec.
 - A missing business rule is a GAP to BA. Do not invent the expected result.
 - An untestable sentence ("fast", "secure") is an SA gap: the NFR row needs a target or TBD, and this handoff stays Blocked.
 

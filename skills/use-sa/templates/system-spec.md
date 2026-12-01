@@ -4,7 +4,7 @@ Read this on every `use-sa` run. Fill **Core** always. Paste a **conditional** s
 
 The chat answer and `sa.spec.md` are this filled document. Do not also create `architecture.md` or `adr.md` inside `note/`.
 
-Provenance tags: `[Requirement US-1-AC1]` `[Decision D1]` `[Assumption A1]`. Untagged claims must appear in the AC map.
+Provenance tags: `[Requirement US-1-AC1]` `[Decision D-1]` `[Assumption A-1]`. Untagged claims must appear in the AC map.
 
 ```markdown
 ---
@@ -36,8 +36,8 @@ Consults with no BA stories: write `No BA IDs — consult` and do not invent US 
 ## Provenance
 | ID | Kind | Statement | Because |
 |----|------|-----------|---------|
-| D1 | Decision | | BA did not specify this |
-| A1 | Assumption | | Unconfirmed |
+| D-1 | Decision | | BA did not specify this |
+| A-1 | Assumption | | Unconfirmed |
 
 Requirements stay in the AC map. Repeat one here only when a reader could mistake it for a decision.
 
@@ -149,37 +149,37 @@ This excerpt is not a full Quick spec. A real run also includes Architecture and
 |-------|----------------|------|
 | US-1-AC1 | POST /orders/{id}/dispense success path | Requirement |
 | US-1-AC2 | Same API rejects; order stays Verified | Requirement |
-| US-1-AC3 | Not designed | Requirement (TBD) — blocked on BA Q1 |
+| US-1-AC3 | Not designed | Requirement (TBD) — blocked on BA Q-1 |
 
 ## Provenance
 | ID | Kind | Statement | Because |
 |----|------|-----------|---------|
-| D1 | Decision | Auth role `pharmacist` maps the BA actor | BA named the actor, not an authz mechanism |
-| D2 | Decision | Stock failure is HTTP 422, code STOCK_UNAVAILABLE, not retryable | AC2 says reject; the code is ours |
-| D3 | Decision | Idempotency-Key required on this POST | BA did not specify double-submit; clinical + inventory makes a silent duplicate unsafe |
-| D4 | Decision | Conditional update WHERE status=Verified; one winner, loser 409 | Derived so AC1 cannot apply twice; not a new business rule |
-| D5 | Decision | Unknown or non-Verified order → 409, code NOT_VERIFIED | AC starts at Verified; other statuses are not success |
-| A1 | Assumption | Inventory service is stock truth | Inherited BA A1 |
-| A2 | Assumption | `Submitted` is upstream of this spec and is not a state we persist here | "Doctor submits" is a flow step, not an AC state |
-| D6 | Decision | Status `Cancelled` models "cancelled before dispense" | BA named the exception, not the enum value |
-| D7 | Decision | Inventory timeout is HTTP 503, code INVENTORY_TIMEOUT, retryable | BA did not specify the transport failure |
+| D-1 | Decision | Auth role `pharmacist` maps the BA actor | BA named the actor, not an authz mechanism |
+| D-2 | Decision | Stock failure is HTTP 422, code STOCK_UNAVAILABLE, not retryable | AC2 says reject; the code is ours |
+| D-3 | Decision | Idempotency-Key required on this POST | BA did not specify double-submit; clinical + inventory makes a silent duplicate unsafe |
+| D-4 | Decision | Conditional update WHERE status=Verified; one winner, loser 409 | Derived so AC1 cannot apply twice; not a new business rule |
+| D-5 | Decision | Unknown or non-Verified order → 409, code NOT_VERIFIED | AC starts at Verified; other statuses are not success |
+| A-1 | Assumption | Inventory service is stock truth | Inherited BA A-1 |
+| A-2 | Assumption | `Submitted` is upstream of this spec and is not a state we persist here | "Doctor submits" is a flow step, not an AC state |
+| D-6 | Decision | Status `Cancelled` models "cancelled before dispense" | BA named the exception, not the enum value |
+| D-7 | Decision | Inventory timeout is HTTP 503, code INVENTORY_TIMEOUT, retryable | BA did not specify the transport failure |
 | ADR-1 | Decision | Sync stock check inside the dispense API | Hard to reverse vs async reserve; see Alternatives |
 
 ## Data model
 ### Draft
 - MedicationOrder: id, status (Verified \| Dispensed \| Cancelled)
   - Verified and Dispensed: Requirement US-1-AC1/AC2
-  - Cancelled: Decision D6, models BA exception "cancelled before dispense"
-  - Submitted: not in this spec (A2)
+  - Cancelled: Decision D-6, models BA exception "cancelled before dispense"
+  - Submitted: not in this spec (A-2)
 - DispenseRecord: id, orderId, pharmacistId, at — append-only audit for AC1
 
 ## APIs / interfaces
 ### POST /orders/{id}/dispense
-- Auth: role=pharmacist [Decision D1]
-- Request: path order id; header Idempotency-Key [Decision D3]
+- Auth: role=pharmacist [Decision D-1]
+- Request: path order id; header Idempotency-Key [Decision D-3]
 - Response: 200 { orderId, status: Dispensed, dispenseId }
-- Errors: see shared envelope. 422 STOCK_UNAVAILABLE [D2]; 409 NOT_VERIFIED [D5]; 409 ALREADY_DISPENSED [D4]; 503 INVENTORY_TIMEOUT retryable, order stays Verified, no DispenseRecord [D7]
-- Idempotency: required key; replay returns the same dispenseId [D3]
+- Errors: see shared envelope. 422 STOCK_UNAVAILABLE [D-2]; 409 NOT_VERIFIED [D-5]; 409 ALREADY_DISPENSED [D-4]; 503 INVENTORY_TIMEOUT retryable, order stays Verified, no DispenseRecord [D-7]
+- Idempotency: required key; replay returns the same dispenseId [D-3]
 - Covers: US-1-AC1, US-1-AC2
 
 ## Failure and integration risks
@@ -205,16 +205,16 @@ This excerpt is not a full Quick spec. A real run also includes Architecture and
 | Approved data model | Example is Quick — Draft only |
 | Saga / outbox | Rejected; single API + sync call (ADR-1) |
 | Deployment / DR | Not a production handoff |
-| Security design | D1 is enough until authz grows past one role; clinical payload still needs the NFR audit row |
+| Security design | D-1 is enough until authz grows past one role; clinical payload still needs the NFR audit row |
 
 ## Open decisions
-- BA Q1 allergy — blocks AC3 — yes
-- BA Q2 partial dispense — blocks only if BA says Must — yes until answered
+- BA Q-1 allergy — blocks AC3 — yes
+- BA Q-2 partial dispense — blocks only if BA says Must — yes until answered
 
 ## Handoff — QA
 - US-1-AC1 observable: 200, status Dispensed, one audit row
 - US-1-AC2 observable: 422 STOCK_UNAVAILABLE, status still Verified
 - Test data: stock>0; stock=0; inventory timeout; same Idempotency-Key twice
-- 422 and 503 are Decisions D2 and D7. A wrong code is a spec miss (SA), not a missing business rule (BA)
+- 422 and 503 are Decisions D-2 and D-7. A wrong code is a spec miss (SA), not a missing business rule (BA)
 - AC3: do not test; GAP to BA
 ```

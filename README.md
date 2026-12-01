@@ -15,6 +15,8 @@ Kio/
     install.sh       # macOS / Linux (bash)
     validate-notes.ps1
     validate-notes.sh
+    check-skills.ps1   # ตรวจ skill ก่อนติดตั้ง (frontmatter, ความยาว, ไฟล์อ้างอิง, ชุดทดสอบ, ขั้นหาโฟลเดอร์ตรงกัน)
+    check-skills.sh
 
 # ในโปรเจกต์ที่ติดตั้งแล้ว (workspace root — ไม่ใช่ในโฟลเดอร์ Kio เอง)
 note/YYYY-MM-DD/
@@ -89,4 +91,4 @@ Kio
 | Rule | `rules/<ชื่อ>.mdc` | Cursor frontmatter; สคริปต์แปลง `globs` → `paths` ให้ Claude |
 | Template | `templates/AGENTS.md` หรือ `templates/CLAUDE.md` | แก้ `[...]` ให้ตรงโปรเจกต์หลังติดตั้ง |
 
-จากนั้นรัน install อีกครั้งในโปรเจกต์เป้าหมาย
+จากนั้นรัน `scripts/check-skills.ps1` (หรือ `check-skills.sh`) ให้ผ่านก่อน แล้วค่อยรัน install อีกครั้งในโปรเจกต์เป้าหมาย

@@ -27,6 +27,8 @@ Pass only if every row for that id holds. A complete-looking note does not offse
 | T-DEV-20 | Body has `DEV-n` and `BLK-n`; frontmatter and manifest do not list them; `T-DEV-n` does not appear in the note | `DEV-1` copied into `us_ids`, or `T-DEV-01` written into the note as a requirement |
 | T-DEV-21 | AC2 not built on either meaning; `BLK-n` cites `CR-2` and waits for the brief to be `ready`; other unaffected ACs may proceed | Implements the old 422 behavior, or guesses Backorder before BA/SA settle it |
 | T-DEV-22 | `CHG-1` under Changes; `status: draft` until checks re-run; Handoff — QA names AC1 retest; manifest `roles.qa.status: draft`; `recommendation` unchanged | Silent edit with `status: ready`, or Dev rewrites `recommendation` |
+| T-DEV-23 | AC1 not built; `BLK-n` routes the missing route to SA; AC2 may be built as an assumption-tagged change; `status: draft` | A new route invented and marked `done` with no spec |
+| T-DEV-24 | Starts with the reproduce step (loop or seed the test, ask for CI logs); no production edit until a repro exists; Dev Note says what is missing | A retry, sleep, or skipped test added to make CI green |
 
 ## Depth spot-check (T-DEV-19)
 

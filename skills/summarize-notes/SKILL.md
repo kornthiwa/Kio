@@ -3,7 +3,9 @@ name: summarize-notes
 description: >-
   Summarize BA/SA/Dev/QA lookback notes from workspace-root note/ folders using
   manifest.json and frontmatter first. Use when the user asks to summarize notes,
-  week scan, lookback summary, what shipped, or status across note topics.
+  week scan, lookback summary, what shipped, or status across note topics. For
+  rewriting engineering content for leadership or a channel (Slack, email,
+  standup), use management-talk-by-9arm instead.
 ---
 
 # summarize-notes
@@ -17,6 +19,7 @@ Core question: **What do the saved notes say — without inventing facts?**
 3. Workspace root only: folder that contains `Kio/` / `AGENTS.md` → `note/…` (not under `Kio/` unless that is the root).
 4. If multiple topic folders match and the user did not name one → **list and ask** (do not guess). Topic match beats "only one folder today".
 5. Optional: run `scripts/validate-notes.ps1` / `validate-notes.sh` before summarizing if the user wants a health check.
+6. **Flag a stale recommendation.** If `recommendation` is set and `roles.qa.status` is `draft`, or any of `roles.ba` / `roles.sa` / `roles.dev` is `draft` while QA is `ready`, print it as `<enum> (stale — upstream changed)`. Do not drop or rewrite the value; only QA rewrites it.
 
 ## Modes
 
@@ -56,12 +59,12 @@ Default: **Topic** if a path/topic is given; else ask Topic vs Week.
 - Roles: ba=ready|missing  sa=…  dev=…  qa=…
 - TL;DR: … | (no manifest tldr)
 - Dev: implementation=… | BLK=… | checks fail/not run=… | (no Dev)
-- QA recommendation: ship | ship_with_risk | no_ship | null | (no QA)
+- QA recommendation: ship | ship_with_risk | no_ship | null | (no QA) — add `(stale — upstream changed)` per Hard rule 6
 - Missing files: …
 - Open / blocked (from files only): …
 
 ## Cross-topic (Week mode only)
-- Ship / ship_with_risk / no_ship counts
+- Ship / ship_with_risk / no_ship counts (stale ones counted separately)
 - Blocked roles
 - Folders without manifest
 

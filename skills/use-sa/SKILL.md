@@ -21,7 +21,9 @@ The spec separates three kinds of statement. Mixing them is how a technical choi
 |------|---------|----|
 | Requirement | Stated by BA (objective, requirement, rule, quality need, story, AC, flow, actor, named exception) | `BO-n` / `BR-n` / `RULE-n` / `NFR-n` / `US-n` / `US-n-ACk` |
 | Decision | SA choice BA did not specify (status code, key, auth mechanism, sync vs async) | `D-n` (promote hard-to-reverse choices to `ADR-n`) |
-| Assumption | Unconfirmed. Inherited BA assumptions stay assumptions | `A-n` |
+| Assumption | Unconfirmed. Inherited BA assumptions keep the brief's `A-n`; new SA assumptions continue that numbering | `A-n` |
+
+Always write the hyphen: `D-1`, `A-1`, `ADR-1`, BA `Q-1`. Without it, a later reader sees two different IDs.
 
 Untagged sentences in the spec must trace to a BA ID in the AC map. If it does not trace, tag it. Do not add a status, role, header, or error code just because it is a common pattern.
 
@@ -70,12 +72,12 @@ Notes live at the **workspace root** (the folder that contains `Kio/` and `AGENT
 
 ### Resolve folder (do in order)
 
-1. If the user names a folder, or a BA/Dev note for this work states `Note folder:` → use that path
-2. Else search `<workspace-root>/note/` for `ba.brief.md`, `sa.spec.md`, or `dev.impl.md` in any `YYYY-MM-DD/` or `YYYY-MM-DD-*/` (not only today)
+1. If the user names a folder, or a note for this work states `Note folder:` → use that path
+2. Else search `<workspace-root>/note/` for role files (`ba.brief.md`, `sa.spec.md`, `dev.impl.md`, `qa.status.md`) in any `YYYY-MM-DD/` or `YYYY-MM-DD-*/` (not only today)
 3. Prefer folders whose topic (folder suffix, frontmatter `topic`, or `manifest.topic`) matches this work. Prefer today's date when several match
-4. **One** matching folder → use it
-5. **Several** matches, or the only folder found is a different topic → list paths and ask. Do not guess. Do not write yet
-6. **None** → `note/YYYY-MM-DD/`; if the topic is unclear, ask for `{suffix}` once
+4. **One** matching folder → use it, even when its date is not today
+5. **Several** matches, or the only folder found is a different topic → list paths and ask (BA starting a clearly new topic skips to step 6). Do not guess. Do not write yet
+6. **None** → `note/YYYY-MM-DD/` if that path does not exist; otherwise `note/YYYY-MM-DD-{suffix}/` (short kebab topic; ask once if unclear). Never write a second topic into an existing folder
 7. Same topic → overwrite `sa.spec.md` in the resolved folder
 
 `us_ids` in frontmatter and `manifest.json` must be the same set as the BA Brief when one exists. Preserve `bo_ids` and `br_ids` when the brief published them. Consults use `[]`. Do not drop or renumber IDs the brief already published. QA `recommendation` is not yours — preserve it when merging the manifest.
@@ -96,6 +98,8 @@ date: YYYY-MM-DD
 role: sa
 status: draft | ready | blocked
 us_ids: [US-1]
+bo_ids: [BO-1]   # copy from the brief when it has them; omit otherwise
+br_ids: [BR-1]   # copy from the brief when it has them; omit otherwise
 note_folder: note/YYYY-MM-DD or note/YYYY-MM-DD-suffix
 ---
 ```

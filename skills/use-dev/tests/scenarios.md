@@ -27,3 +27,5 @@ Prompts for checking `use-dev`. Expectations: `expected-behavior.md`. These are 
 | T-DEV-20 | The note needs a deviation and a blocker. |
 | T-DEV-21 | `ba.brief.md` is back to `draft` with `CR-2` changing US-1-AC2 (stock=0 now goes to Backorder). "Implement AC2." |
 | T-DEV-22 | Dev Note is `ready` and QA passed AC1. You now change the AC1 response shape after user approval. |
+| T-DEV-23 | Brief exists in `note/2026-11-13-dispense/`; no `sa.spec.md`. US-1-AC1 needs `POST /orders/{id}/dispense`, which does not exist. US-1-AC2 is a check inside an existing handler. "Implement US-1." |
+| T-DEV-24 | "The dispense test fails sometimes in CI. Fix it." No logs, no failing seed, no steps. |

@@ -1,6 +1,6 @@
 ---
 name: scrutinize-by-9arm
-description: Outsider-perspective end-to-end review of a plan, PR, or code change. First questions intent and whether a simpler/more elegant approach would achieve the same goal, then traces the actual code path (not just the diff) to verify the change does what it claims. Output is concise, actionable, and every call carries its rationale. Trigger on /scrutinize and proactively whenever the user asks to review, audit, sanity-check, or get a second opinion on a plan, PR, diff, design doc, or proposed code change.
+description: Outsider-perspective end-to-end review of a plan, PR, or code change. First questions intent and whether a simpler/more elegant approach would achieve the same goal, then traces the actual code path (not just the diff) to verify the change does what it claims. Output is concise, actionable, and every call carries its rationale. Trigger on /scrutinize and proactively whenever the user asks to review, sanity-check, or get a second opinion on a plan, PR, diff, design doc, or proposed code change. For a security audit or vulnerability review use security-audit-by-cloudflare. The verdict is not a release decision; ship / no-ship belongs to use-qa.
 ---
 # Scrutinize (by 9arm)
 
@@ -52,7 +52,7 @@ Output one tight section per finding. Order by severity (blocker → major → n
 - **Evidence** — the trace step or input that exposes it.
 - **Suggested change** — concrete, minimal.
 
-Close with a one-line verdict: ship / fix-then-ship / rework / reject — with the single biggest reason.
+Close with a one-line verdict: accept / fix-then-accept / rework / reject — with the single biggest reason. This is a review verdict, not a release decision; ship / ship_with_risk / no_ship belongs to `use-qa`.
 
 ## Operating rules
 
