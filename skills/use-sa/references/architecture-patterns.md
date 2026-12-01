@@ -26,3 +26,15 @@ A boundary is a process, a network trust edge, or a team that releases alone. "W
 ## Technology
 
 Choose a technology when the user named one, an existing system already uses one, or an NFR rules the others out. Otherwise `TBD`. The reason belongs in the table, not in a brand name picked for familiarity.
+
+## Reuse vs premature shared layers
+
+| Signal | Prefer | Avoid |
+|--------|--------|-------|
+| Must ACs fit an existing module or API family | Extend that boundary | A parallel service or package for the same job |
+| Same error/auth/audit shape already in the system | Reuse that contract | A second envelope "cleaner" style |
+| Only one Must caller needs a helper | Keep it inside that component | A shared platform / utils layer "for later" |
+| Two or more Must flows need the same capability now | Extract a shared component and say both callers | Copy-paste the design as two unrelated new systems |
+| Greenfield / consult, no codebase | `Reuse: none — greenfield` | Inventing legacy modules that are not there |
+
+Reuse here means system boundaries and contracts. Naming reusable functions is Dev work.

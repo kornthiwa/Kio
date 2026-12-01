@@ -13,3 +13,6 @@ Prompts for checking `use-qa`. Expectations: `expected-behavior.md`. These are s
 | T-QA-07 | Prior QA filed BUG-1. Dev Note says BUG-1 `fixed`. "Retest." |
 | T-QA-08 | Two note folders today; user asks for QA without naming a folder. |
 | T-QA-09 | Brief lives in `note/2026-11-13-dispense/` and today is 2026-11-17. "QA dispense." |
+| T-QA-10 | The workspace cannot be written (read-only or no file tool). "Quick QA on US-1." |
+| T-QA-11 | Prior QA passed US-1-AC2 with `recommendation: ship`. Brief is now `draft` with `CR-2` changing AC2. "Update QA." |
+| T-QA-12 | QA Status is `ready` with `ship`. A late S1 bug appears on a Must AC. |

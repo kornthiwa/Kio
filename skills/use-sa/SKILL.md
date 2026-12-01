@@ -32,8 +32,8 @@ Untagged sentences in the spec must trace to a BA ID in the AC map. If it does n
 3. **Don't invent business requirements.** A missing or `TBD` rule is an open question back to BA, not a design fact. If the brief is `draft` because some Must IDs are `TBD`, design only the unblocked IDs and list the blocked ones.
 4. **Tag provenance** for anything BA did not state. Actor name ≠ auth role. Flow step ≠ status enum. "Reject" ≠ a specific HTTP status.
 5. **Alternatives when non-trivial** (definition below), each with trade-off and impact.
-6. **Always persist** the filled spec (Quick and Deep). Do not wait for the user to ask.
-7. **Announce `Note folder` before writing** any file.
+6. **Persist when you can** (Quick and Deep); do not wait for the user to ask. If you cannot write (no workspace, read-only, tool error), output the filled spec and say **not saved** plus the reason. Never claim a path was written.
+7. **Announce `Note folder` before any file write.** Do not announce a path you are not writing.
 8. **Consult / as-built allowed.** No BA Brief → `us_ids: []`, Source = consult/as-built, no invented `US-n`. Audit labels stay in the body only.
 9. **Match depth to the work.** Simple CRUD stays on the core. Do not require diagrams, Kubernetes, saga, or DR unless a trigger below says so. Record skipped sections with a reason — silence looks like a forgotten section.
 10. **One note file.** Templates are fill-shapes. The saved deliverable is still `sa.spec.md` plus `manifest.json`. Extra note files break the BA/SA/QA contract.
@@ -125,10 +125,10 @@ Also create/update `manifest.json` in the same folder (**merge**; do not wipe ot
 
 ### Write steps
 
-1. Announce: `Note folder: note/...` (before write)
+1. Announce: `Note folder: note/...` (before write), unless you already know you cannot write
 2. Create directories as needed
 3. Write `sa.spec.md` **with frontmatter** + filled core (and triggered sections)
-4. Create/update `manifest.json` (set `roles.sa`, merge `us_ids`, refresh `tldr`/`updated_at`; keep other roles + `recommendation`)
+4. Create/update `manifest.json` (set `roles.sa`, merge `us_ids`, refresh `tldr`/`updated_at`; keep other roles (except a status set to `draft` by Change impact), `recommendation`, and unknown keys)
 5. Re-read `sa.spec.md` and `manifest.json`. Confirm the path only if both exist and frontmatter `status`, `us_ids`, `note_folder`, and `topic` match the manifest. Preserve `bo_ids`, `br_ids`, and `recommendation`. If write or read-back fails, say **not saved**.
 
 ## Modes
@@ -163,11 +163,26 @@ A non-trivial choice always gets a `D-n`. Promote it to `ADR-n` only when P1-ADR
 
 Each Approved cell may be `TBD` with an owner. A heading that only says "TBD" with no owner is not Approved. No store → `N/A — no persisted store`.
 
+## Reuse (system level)
+
+Design-time reuse only. Function names, shared utils, and DRY in code belong to `use-dev`.
+
+Before proposing a **new** component, API surface, datastore, or shared contract shape:
+
+1. Name what already exists that could cover the Must ACs (module, service, table, endpoint family, error envelope, auth). When the prompt or repo names existing module or API paths, open them before proposing a parallel component.
+2. Prefer **extend** that existing piece.
+3. If you still add something new, state **why the existing piece cannot** — one line, tagged `D-n` or `A-n`.
+4. Do not introduce a shared platform / common layer / generic module unless at least **two** Must callers need it in this scope, or an `ADR-n` records the bet.
+5. Greenfield or consult with no codebase → write `Reuse: none — greenfield` (or consult) once; do not invent a fake legacy stack.
+
+When P0-A fires, fill the **Reuse** table in `templates/architecture.md`. When P0-A is skipped, put one Reuse line under System boundary or Critical flows.
+
 ## Do
 
 - Turn BA requirements into components, data, contracts, and failure behavior Dev can implement
 - Trace every unblocked Must `US-n-ACk` into a flow, API, or state. Leave `TBD` ACs as blockers
 - Turn a BA `NFR-n` into a design target. Do not invent a business quality need the brief did not state
+- Prefer extending existing system pieces and shared contracts before adding parallel ones
 - State recovery and the data left behind when an integration fails
 - Give NFR a target and a way to check it, or `TBD`
 - Send business gaps back to BA; keep technical gaps as `D-n` or open decisions
@@ -180,13 +195,15 @@ Each Approved cell may be `TBD` with an owner. A heading that only says "TBD" wi
 - Don't present one design as inevitable
 - Don't force microservices, event buses, Kubernetes, or DR onto a single-step CRUD spec
 - Don't copy the hospital example into an unrelated domain
+- Don't design function-level utilities or a reusable library catalog in the spec
+- Don't add a shared/common layer for a single Must caller "for later reuse"
 
 ## How to work
 
-1. Prefer the BA Brief. If none, use the consult path (Hard rule 8).
+1. Prefer the BA Brief. If none, use the consult path (Hard rule 8). On redesign or as-built, also read `dev.impl.md` when present: AC → Implementation, `DEV-n`, Blockers.
 2. List triggers from the table above before designing. Write the Skipped list early so extra sections do not creep in.
 3. If BA inputs are incomplete → blockers. Draft only if the user insists, still with no invented Must ACs. Design the unblocked subset only.
-4. Define boundary, actors, data, externals.
+4. Define boundary, actors, data, externals. Apply **Reuse (system level)** before naming new components or contracts.
 5. Design the store, contracts, and flows for unblocked Must ACs. Tag every non-BA statement.
 6. Add NFR targets, failure recovery, and consistency of local data.
 7. Add alternatives when non-trivial. Add ADR only for hard-to-reverse choices.
@@ -199,6 +216,16 @@ Each Approved cell may be `TBD` with an owner. A heading that only says "TBD" wi
 - Business rule missing or contradictory → open question, `status: blocked`, back to BA. Do not design the rule.
 - Dev or QA would have to guess a technical behavior → SA gap. Fill it, or mark `D-n` / open decision. Do not relabel it as a BA question.
 - Later QA routing: ambiguous business rule → BA; ambiguous contract, state, error, or test data → this spec.
+- Dev `DEV-n` with `Accepted by: user` → absorb it as `D-n` (or `ADR-n` if hard to reverse), citing the `DEV-n`, or list it as an open decision. `DEV-n` with no acceptance stays a Dev blocker; do not bless it silently.
+
+## Change impact
+
+Applies when this spec was already `ready` (or Dev / QA consumed it) and you change the meaning of a contract, state, data rule, or AC mapping. Typo or wording only → skip.
+
+1. Add `CHG-n` under **Changes** (local to this spec): what changed, which `D-n` / `ADR-n` / sections it replaces, why. Never renumber old IDs; supersede them
+2. Set this spec's `status` to `draft` until the new design is settled
+3. Downstream to re-read: **Dev** and **QA**. Name them in the change row
+4. Manifest merge: `roles.sa.status: draft`; set `roles.dev` / `roles.qa` to `draft` when they clearly built or tested the old meaning. Keep `recommendation` (only QA rewrites it), `bo_ids`, `br_ids`, unknown keys
 
 ## Definition of Done
 
@@ -207,6 +234,7 @@ Each Approved cell may be `TBD` with an owner. A heading that only says "TBD" wi
 - [ ] BA IDs referenced, or consult with `us_ids: []` and no fake US IDs
 - [ ] Every unblocked Must AC maps to a design element; TBD Must ACs are listed as blockers, not designed as facts
 - [ ] Boundary and actors stated
+- [ ] Reuse stated: extend existing X, or new Y because …, or none — greenfield/consult
 - [ ] Provenance ledger present; no untagged non-BA rule
 - [ ] Draft data model, or N/A when there is no store
 - [ ] Each in-scope API uses the contract shape (auth, request, response, errors, idempotency, AC ids)
@@ -215,12 +243,14 @@ Each Approved cell may be `TBD` with an owner. A heading that only says "TBD" wi
 - [ ] Non-trivial → alternatives with trade-off and impact
 - [ ] Skipped sections listed with a reason
 - [ ] Assumptions and open decisions listed
+- [ ] Redesign / as-built: `dev.impl.md` read when present; accepted `DEV-n` absorbed or open
+- [ ] Changed a `ready` spec → `CHG-n`, `status: draft`, Dev/QA named to re-read
 - [ ] Note folder resolved without guessing
-- [ ] Path announced before write; `sa.spec.md` has frontmatter; manifest merged
+- [ ] Saved: path announced, `sa.spec.md` has frontmatter, manifest merged, read-back passed — or the reply says **not saved**
 
 ### Triggered (only rows you included)
 
-- [ ] Architecture: components, dependencies, sync/async, deploy boundary, tech choice or TBD
+- [ ] Architecture: components, dependencies, sync/async, deploy boundary, tech choice or TBD, Reuse table filled
 - [ ] Sequence for each critical cross-component or failing flow
 - [ ] Approved data model, or spec not `ready`
 - [ ] Security section when P0-SEC fired
@@ -245,3 +275,8 @@ Scenarios and pass/fail expectations: `tests/scenarios.md`, `tests/expected-beha
 | T-SA-08 | Dispense example → role, extra statuses, idempotency, HTTP codes are Decision or Assumption, not Requirement |
 | T-SA-09 | External failure → recovery + data left behind, not only impact |
 | T-SA-10 | Deep + database → Approved model, or status is not ready |
+| T-SA-11 | Existing module/API named in prompt → extend it; no parallel twin without why |
+| T-SA-12 | Ask for a shared platform layer for one Must flow → refuse or ADR; no “for later reuse” |
+| T-SA-13 | Redesign with `dev.impl.md` holding an accepted `DEV-n` → read it; `D-n`/ADR cites it, or open decision |
+| T-SA-14 | Cannot write → filled spec in the reply and **not saved**; no path announced |
+| T-SA-15 | Change a `ready` spec contract → `CHG-n`, `status: draft`, Dev + QA re-read, `recommendation` untouched |

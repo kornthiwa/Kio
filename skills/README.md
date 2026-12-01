@@ -40,13 +40,14 @@ full audit หนัก: อยากได้ sub-agent + Node + sandbox ถ้
 ## Bundled (Kio) — team roles
 
 BA เป็นต้นทาง ID: `BO-n` → `BR-n` → `US-n` / `US-n-ACk` พร้อม `RULE-n` และ `NFR-n` — SA/Dev/QA ใช้ ID เดิม ห้ามออกชุดใหม่; `TC-n` เป็นของ QA ที่ชี้กลับ AC  
-ตอบเป็น template และ**เซฟเองเสมอ**ที่ **workspace root**:
+ตอบเป็น template และเซฟเองเมื่อเขียนไฟล์ได้ ที่ **workspace root** (เขียนไม่ได้ → ตอบในแชตและบอกว่า **not saved**):
 
 `note/YYYY-MM-DD/{ba.brief.md|sa.spec.md|dev.impl.md|qa.status.md|manifest.json}`  
 (วันเดียวหลายงาน → `note/YYYY-MM-DD-{suffix}/`)
 
 BA ต้องประกาศ `Note folder` ใน brief; SA/Dev/QA ใช้โฟลเดอร์นั้นตาม **topic** ไม่ใช่แค่ “วันนี้มีใบเดียว” — หลายใบหรือคนละเรื่องให้ถาม ห้ามเดา; เรื่องเดิมข้ามวันให้ใช้โฟลเดอร์เดิม  
 ประกาศ path ก่อนเขียนไฟล์; QA อ่าน `dev.impl.md` เมื่อมี และเป็นเจ้าของวงจรสถานะบั๊ก (`verified` / `reopened` ฯลฯ)  
+ทั้งสี่ role ใช้กติกาเดียวกันเรื่อง persist / not saved และ change impact: แก้ความหมายของ note ที่ `ready` แล้ว → บันทึก `CR-n` (BA) หรือ `CHG-n` (SA/Dev/QA), กลับเป็น `draft`, บอก role ถัดไปให้อ่านใหม่  
 ทุกไฟล์มี YAML frontmatter; แต่ละโฟลเดอร์มี `manifest.json` สำหรับสแกน/สรุป (schema อยู่ `templates/note/` — ติดตั้งไปที่โปรเจกต์ด้วย)  
 ตรวจสุขภาพ: `scripts/validate-notes.ps1` / `validate-notes.sh`
 
@@ -59,6 +60,7 @@ BA ต้องประกาศ `Note folder` ใน brief; SA/Dev/QA ใช�
 
 แปลง AC เป็น System Spec ที่ Dev ทำต่อได้: ขอบเขต, data, API, NFR (มี target หรือ TBD), failure พร้อม recovery, แล้วส่งต่อ Dev–QA  
 สิ่งที่ BA ไม่ได้เขียน ต้องติดป้าย Decision หรือ Assumption — ห้ามปนกับ Requirement  
+ก่อนของใหม่ให้ระบุของเดิมที่จะขยาย; ห้าม shared layer เผื่ออนาคตเมื่อยังมี caller เดียว — reuse ระดับฟังก์ชันเป็นของ Dev  
 งาน CRUD ใช้แกนสเปก; architecture, security, distributed, deploy อ่านจาก `templates/` และ `references/` เฉพาะเมื่อเข้าเงื่อนไข  
 เปิดใช้เมื่อพูดถึง SA, system design, architecture, data flow, API หรือให้คิดแบบ SA
 

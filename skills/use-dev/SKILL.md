@@ -27,7 +27,7 @@ Core question: **What was built, and which ACs does it cover?**
 
 ## Local labels
 
-`DEV-n` (deviation) and `BLK-n` (blocker) exist only inside this Dev Note. `T-DEV-n` exists only in `tests/scenarios.md`. None of them are BA, SA, or QA IDs. Do not copy them into `us_ids`, `bo_ids`, or `br_ids`.
+`DEV-n` (deviation), `BLK-n` (blocker), and `CHG-n` (change to a note already `ready`) exist only inside this Dev Note. `T-DEV-n` exists only in `tests/scenarios.md`. None of them are BA, SA, or QA IDs. Do not copy them into `us_ids`, `bo_ids`, or `br_ids`.
 
 ## What to read
 
@@ -53,6 +53,7 @@ Read this file every run. Then read only the rows that trigger. Do not load ever
 | BA present, SA absent, user asks to implement | Build only stated ACs. Every design choice is an assumption. `status` stays `draft` |
 | Brief and spec disagree on an AC | Do not implement that AC. `BLK-n` names both sides |
 | User wants a route, field, status, or column the spec did not approve | Blocker to SA. `DEV-n` only after the user explicitly accepts it, and `status` stays `draft` |
+| Brief or spec went back to `draft` with a `CR-n` / `CHG-n` that touches an AC | Do not implement that AC on the old meaning. `BLK-n` cites the change; wait for the upstream note to be `ready` again |
 
 ## Persist notes (lookback)
 
@@ -116,7 +117,7 @@ Manifest merge shape (do not wipe other roles or unknown keys):
 1. Announce: `Note folder: note/...` (before write), unless you already know you cannot write
 2. Create directories as needed
 3. Write `dev.impl.md` with frontmatter and the filled template
-4. Merge `manifest.json`: set `roles.dev`, merge `us_ids`, refresh `tldr` and `updated_at`; keep other roles, `bo_ids`, `br_ids`, `recommendation`
+4. Merge `manifest.json`: set `roles.dev`, merge `us_ids`, refresh `tldr` and `updated_at`; keep other roles (except a status set to `draft` by Change impact), `bo_ids`, `br_ids`, `recommendation`, and unknown keys
 5. Re-read both files. Confirm only if `status`, `us_ids`, `note_folder`, and `topic` match. Otherwise say **not saved**
 
 ## Modes
@@ -175,6 +176,8 @@ Default **Quick**. Do not ask when the user already said implement, build, or co
 - [ ] Contract changes only with explicit user acceptance, recorded as `DEV-n`
 - [ ] QA handoff lists what to retest
 - [ ] No ship recommendation
+- [ ] Upstream `draft` after `CR-n` / `CHG-n` → affected ACs blocked, not built on the old meaning
+- [ ] Changed a `ready` note → `CHG-n`, `status: draft`, QA named to re-read
 - [ ] Folder resolved without guessing
 - [ ] Saved path confirmed after read-back, or the reply says **not saved**
 
@@ -243,6 +246,14 @@ Local to this note. Not a BA/SA/QA ID.
 - Missing:
 - Route to: BA | SA
 
+## Changes
+None — first version. Or:
+### CHG-1: <title>
+Local to this note. Not a BA/SA/QA ID.
+- Replaces:
+- Why:
+- QA re-read:
+
 ## Residual risk
 - ...
 
@@ -259,6 +270,15 @@ Status: Ready for test on <unblocked ACs> / Blocked (why)
 - **DEVIATION (`DEV-n`)** — code differs from an existing spec. A contract change needs `Accepted by: user`. Otherwise it is not a deviation; it is a blocker.
 - **BLOCKER (`BLK-n`)** — the AC or the contract is missing, ambiguous, or the two sources disagree.
 - Do not file a BUG. Do not pick Ship / No-ship.
+
+## Change impact
+
+Applies when this Dev Note was already `ready` (or QA has tested it) and you change behavior QA relies on: an AC mapping, a `DEV-n`, a handoff item, or a `fixed` claim. Typo or wording only → skip.
+
+1. Add `CHG-n` under **Changes**: what changed, which old rows it replaces, why. Never renumber `DEV-n` / `BLK-n`
+2. Set this note's `status` to `draft` until checks pass again
+3. Downstream to re-read: **QA**. Name the retest items in Handoff — QA
+4. Manifest merge: `roles.dev.status: draft`; set `roles.qa.status: draft` when QA already tested the old behavior. Keep `recommendation` as is; only QA rewrites it
 
 ## Mini example (hospital dispensing)
 
@@ -348,3 +368,5 @@ Scenarios and pass/fail rows: `tests/scenarios.md`, `tests/expected-behavior.md`
 | T-DEV-18 | No random version bump |
 | T-DEV-19 | String-only change → do not load security or database references |
 | T-DEV-20 | `DEV-n` / `BLK-n` in the body only; no `T-DEV-n` in the note |
+| T-DEV-21 | Brief back to `draft` with `CR-n` on an AC → that AC blocked; no build on the old meaning |
+| T-DEV-22 | Change a `ready` Dev Note → `CHG-n`, `status: draft`, QA re-read, `recommendation` untouched |

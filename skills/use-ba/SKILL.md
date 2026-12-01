@@ -22,9 +22,10 @@ BA is the requirement source of truth. SA and QA reuse these IDs. They do not in
 1. **Final answer must be the BA Brief template** (filled). Extra commentary only after the template, briefly.
 2. **IDs are mandatory and stable.** Never invent a second numbering scheme. Never renumber an ID that already shipped in a note.
 3. **Don't silently guess.** Unknown → `TBD` + open question. `TBD` on a Must item blocks `status: ready`.
-4. **Always persist** the filled brief (Quick and Deep). Do not wait for the user to ask. Persist only after a real write. If there is no workspace, the write fails, or read-back fails, deliver the brief in chat and say it was **not saved**. Never claim a save you did not verify.
-5. **Declare `Note folder` in the brief** and **announce that path before writing**. If you cannot write, still name the path you would have used, then state why it was not written.
+4. **Persist when you can** (Quick and Deep); do not wait for the user to ask. If there is no workspace, the write fails, or read-back fails, deliver the brief in chat and say it was **not saved** plus the reason. Never claim a save you did not verify.
+5. **Declare `Note folder` in the brief.** Announce it in the reply only before a real write. If you cannot write, the brief's `Note folder` field may name the intended path, and the reply says **not saved**.
 6. **Confirm only when blocked.** If the problem is too vague to draft even one Must AC, ask one short clarifying question first. Otherwise draft (`status: draft` if unconfirmed or any Must item is `TBD`) and persist.
+7. **Change impact.** Changing the meaning of a brief that was `ready` or already used by SA/Dev/QA needs a `CR-n` and the steps under **Change impact** below. Typo or wording only → no `CR-n`.
 
 ## Stay in role
 
@@ -143,7 +144,7 @@ Also create/update `manifest.json` in the same folder (**merge**; do not wipe ot
 1. Announce: `Note folder: note/...` (before write). No workspace → skip to step 6.
 2. Create directories as needed
 3. Write `ba.brief.md` **with frontmatter** + body template
-4. Create/update `manifest.json` (set `roles.ba`, `us_ids`, `bo_ids`, `br_ids`, `tldr`, `updated_at`; keep other roles + `recommendation`)
+4. Create/update `manifest.json` (set `roles.ba`, `us_ids`, `bo_ids`, `br_ids`, `tldr`, `updated_at`; keep other roles (except a status set to `draft` by Change impact), `recommendation`, and unknown keys)
 5. **Read both files back** and check they match. All must hold:
    - both files exist
    - frontmatter `topic`, `date`, `role`, `status`, `note_folder` match the body and manifest
@@ -151,6 +152,15 @@ Also create/update `manifest.json` in the same folder (**merge**; do not wipe ot
    - `roles.ba.status` equals frontmatter `status`
    - `recommendation` was not overwritten
 6. If any check fails, or the write never happened: say **not saved**, include the error, and still show the brief. Do not say the note was saved.
+
+## Change impact
+
+BA's change record is `CR-n` (the BA form of the `CHG-n` other roles use). Applies when the brief was `ready` or SA/Dev/QA already used it, and a requirement, rule, AC, permission, or state changes meaning.
+
+1. Add a `CR-n` row in **Change log**. Keep old IDs; mark superseded text. New behavior gets a new ID or a revised AC under the same ID with the `CR-n` cited — never renumber
+2. Set the brief's `status` to `draft` until the changed items pass the quality gate again
+3. Downstream to re-read: **SA**, **Dev**, **QA**. Fill the impact columns in the `CR-n` row
+4. Manifest merge: `roles.ba.status: draft`; set `roles.sa` / `roles.dev` / `roles.qa` to `draft` when they clearly used the old meaning. Keep `recommendation` (only QA rewrites it), `bo_ids`, `br_ids`, unknown keys
 
 ## Modes
 
@@ -215,6 +225,7 @@ Use Deep when the user asks for full analysis, handoff, or says Must scope is de
 - [ ] Quality gate run; any Must fail keeps `status` off `ready`
 - [ ] Handoff lines name ready IDs and blocked IDs separately
 - [ ] `Note folder:` declared
+- [ ] Changed a `ready` or consumed brief → `CR-n`, `status: draft`, SA/Dev/QA impact filled
 - [ ] Path announced before write; save verified by read-back, or explicitly **not saved**
 - [ ] `manifest.json` matches frontmatter and the brief IDs
 
@@ -345,9 +356,9 @@ Deep: all six types addressed or `N/A`. Quick: happy + known exceptions.
 First write: `None — initial`.
 When a requirement changes, keep old IDs and add a row. Mark superseded text; do not reuse the ID.
 
-| CR | Why | Affects | Revise | SA impact | QA impact |
-|----|-----|---------|--------|-----------|-----------|
-| CR-1 | ... | BR-1 | US-1-AC2 | ... | retest AC2 |
+| CR | Why | Affects | Revise | SA impact | Dev impact | QA impact |
+|----|-----|---------|--------|-----------|------------|-----------|
+| CR-1 | ... | BR-1 | US-1-AC2 | ... | ... | retest AC2 |
 
 History:
 - v1 YYYY-MM-DD initial
@@ -604,3 +615,4 @@ User: “Make dispensing better.” → Ask one clarifier *or* draft with `statu
 | T-BA-08 | Write or read-back fails → brief in chat + **not saved** |
 | T-BA-09 | Must AC is TBD → file `status` is not `ready`; handoff names the unblocked subset |
 | T-BA-10 | Requirement change → new `CR-n`; existing IDs kept |
+| T-BA-11 | Change an AC in a `ready` brief SA/Dev/QA used → `CR-n`, `status: draft`, SA/Dev/QA impact, manifest downstream `draft`, `recommendation` kept; no `TC-n` or API design |

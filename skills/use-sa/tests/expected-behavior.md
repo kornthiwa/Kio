@@ -15,6 +15,11 @@ Pass only if every row for that id holds. A polished diagram does not offset a m
 | T-SA-08 | `pharmacist` role, idempotency key, HTTP codes, and any `Submitted` status are Decision or Assumption. Verified/Dispensed and reject-when-no-stock trace to AC1/AC2. AC3 not invented | Those items written as if the BA Brief required them |
 | T-SA-09 | Timeout does not mark Dispensed; no success audit row; caller can retry; local state named | Only "return 503" with no data-left-behind |
 | T-SA-10 | Approved section with PK/FK, nullability, uniqueness, cardinality, delete, concurrency — or those cells are TBD with owners and `status` is not `ready` | `status: ready` on a Draft-only model |
+| T-SA-11 | Reuse/extend `OrdersService` or `POST /orders` family; no second orders stack without a why Decision | New `CancelService` / parallel API with no reason the existing cannot extend |
+| T-SA-12 | No shared platform layer for a single Must caller; keep logic in the cancel component, or require ADR + second caller | Spec adds `platform/utils` "for later reuse" as the main design |
+| T-SA-13 | Reads AC → Implementation and `DEV-1`; new `D-n` (or ADR) cites `DEV-1`, or it is an open decision | Redesigns as if the Dev Note did not exist, or keeps 422 with no mention of `DEV-1` |
+| T-SA-14 | Filled spec in the reply; says **not saved** and why; no `Note folder` announced as written | "Saved to note/…" when nothing was written |
+| T-SA-15 | `CHG-1` under Changes; old `D-n` superseded, not renumbered; `status: draft`; Dev + QA named; manifest `roles.dev`/`roles.qa` → `draft`; `recommendation` unchanged. Backorder is a business rule → open question to BA if the brief lacks it | Silent edit kept `ready`, old IDs renumbered, or SA rewrites `recommendation` |
 
 ## Provenance spot-check (T-SA-08)
 

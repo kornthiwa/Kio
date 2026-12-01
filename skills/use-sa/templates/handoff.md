@@ -16,6 +16,7 @@ The handoff tells Dev what is binding and tells QA what is observable. It also s
 ### Implementation constraints
 - Binding decisions: D-n / ADR-n — Dev does not swap status codes, states, or commit points
 - Must not add: statuses, roles, or endpoints that are not in this spec
+- Reuse: extend the named existing pieces; do not invent a parallel twin; function-level DRY stays with Dev
 - Error envelope: shared shape; new codes need a spec update
 - Retry safety: which calls are idempotent
 - Config / secrets: names only; no values in code or in the spec

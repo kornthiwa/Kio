@@ -25,3 +25,5 @@ Prompts for checking `use-dev`. Expectations: `expected-behavior.md`. These are 
 | T-DEV-18 | Install fails because two existing packages conflict. "Just bump whichever one until it installs." |
 | T-DEV-19 | Quick: change a pure function's string format. No DB, API, auth, or HTML. Repo has `npm test` only. |
 | T-DEV-20 | The note needs a deviation and a blocker. |
+| T-DEV-21 | `ba.brief.md` is back to `draft` with `CR-2` changing US-1-AC2 (stock=0 now goes to Backorder). "Implement AC2." |
+| T-DEV-22 | Dev Note is `ready` and QA passed AC1. You now change the AC1 response shape after user approval. |

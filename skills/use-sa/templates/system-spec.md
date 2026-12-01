@@ -45,6 +45,7 @@ Requirements stay in the AC map. Repeat one here only when a reader could mistak
 - In scope:
 - Out of scope:
 - External systems: (or none)
+- Reuse: extend <existing> / new <piece> because … / none — greenfield or consult
 
 ## Actors
 - Name — source (BA actor / system). Auth role, if any, is a Decision, not a copy of the actor name.
@@ -105,6 +106,10 @@ Fill from `templates/nfr-checklist.md`. Every row needs Target + how to verify, 
 
 ## Open decisions
 - D-n or BA Q-n — owner — blocks build? yes/no
+
+## Changes
+None — first version. Or (only after this spec was `ready` or consumed):
+- CHG-1 — replaces: D-n / section — why — re-read: Dev, QA
 
 ## Handoff — Dev
 Quick: constraints + status. Deep: full lists in `templates/handoff.md`.

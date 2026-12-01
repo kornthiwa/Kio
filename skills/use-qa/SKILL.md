@@ -94,7 +94,7 @@ Also create/update `manifest.json` in the same folder (**merge**; do not wipe ot
 1. Announce: `Note folder: note/...` (before write), unless you already know you cannot write
 2. Create directories as needed
 3. Write `qa.status.md` **with frontmatter** + body template
-4. Create/update `manifest.json` (set `roles.qa`, `recommendation`, merge `us_ids`, refresh `tldr`/`updated_at`)
+4. Create/update `manifest.json` (set `roles.qa`, `recommendation`, merge `us_ids`, refresh `tldr`/`updated_at`; keep other roles and unknown keys)
 5. Re-read `qa.status.md` and `manifest.json`. Confirm the path only if both exist and frontmatter `status`, `us_ids`, `note_folder`, `topic`, and `recommendation` match the manifest. Preserve `bo_ids` and `br_ids`. If write or read-back fails, say **not saved**.
 
 ## Modes
@@ -152,6 +152,17 @@ Rules:
 - `rejected` and `wont_fix` need one reason line.
 - Do not invent a new `BUG-n` for the same failure after a reopen — reuse the ID.
 
+## Change impact
+
+**Upstream changed.** If the brief, spec, or Dev Note is `draft` because of a `CR-n` / `CHG-n` (or the manifest marks QA `draft` after one), every Pass on an AC that change touches is no longer current. Mark it `Blocked` or re-run it; Notes say `retest required due to CR-n` / `CHG-n` / `upstream draft`. Do not keep the old recommendation if it rested on those Passes.
+
+**QA changed its own `ready` status.** When you flip `recommendation`, rewrite a result QA already reported, or re-scope the AC → TC matrix (typo only → skip):
+
+1. Add `CHG-n` under **Changes** (local to this note): what changed and why. Never renumber `TC-n` / `BUG-n` / `GAP-n`
+2. Set `status: draft` until the new result is final, then `ready`
+3. Name who must re-read: the release owner, and Dev if a `BUG-n` reopened
+4. Manifest merge: write the new `recommendation` (QA is the only role that rewrites it); keep other roles, `bo_ids`, `br_ids`, unknown keys
+
 ## Do
 
 - Read `dev.impl.md` when present: AC → Implementation, Handoff — QA, blockers, and `fixed` bugs
@@ -175,7 +186,7 @@ Rules:
 1. Resolve the note folder (ask if several or topic mismatch)
 2. Read BA AC IDs + SA behavior notes (if missing → Hard rule 7)
 3. If `dev.impl.md` exists, read Scope, AC → Implementation, Blockers, Handoff — QA, and any `BUG-n` marked `fixed`
-4. Build AC → TC matrix (same AC IDs). Mark Dev-blocked ACs as Blocked, not Pass
+4. Build AC → TC matrix (same AC IDs). Mark Dev-blocked ACs as Blocked, not Pass. Upstream `draft` after `CR-n` / `CHG-n` → old Passes on touched ACs need retest (Change impact)
 5. Execute or reason through cases; retest Dev `fixed` bugs first when present
 6. Log BUG/GAP with lifecycle state; update existing BUG IDs on retest
 7. Run regression shortlist
@@ -189,6 +200,8 @@ Rules:
 - [ ] Results recorded (pass/fail/blocked)
 - [ ] Failures filed as BUG or GAP with lifecycle state
 - [ ] Dev `fixed` bugs retested → `verified` or `reopened`
+- [ ] No stale Pass on an AC touched by an upstream `CR-n` / `CHG-n`
+- [ ] Changed a `ready` status → `CHG-n` recorded
 - [ ] Regression shortlist considered
 - [ ] Residual risks listed
 - [ ] Recommendation stated with display label **and** matching enum in frontmatter/manifest
@@ -259,6 +272,14 @@ recommendation: null
 ## Regression shortlist
 - R1:
 - R2:
+
+## Changes
+None — first version. Or:
+### CHG-1: <title>
+Local to this note.
+- Replaces:
+- Why:
+- Re-read:
 
 ## Residual risks
 - ...
@@ -380,3 +401,6 @@ Scenarios and pass/fail rows: `tests/scenarios.md`, `tests/expected-behavior.md`
 | T-QA-07 | Dev marks BUG `fixed` → QA retests; then `verified` or `reopened` |
 | T-QA-08 | Several folders or wrong topic → list + ask; no guess |
 | T-QA-09 | Brief from an earlier day → reuse that folder, not a new dated folder |
+| T-QA-10 | Cannot write → filled status in the reply and **not saved**; no path announced |
+| T-QA-11 | Upstream `draft` after `CR-n` on a passed AC → Pass not current; retest note; recommendation re-decided |
+| T-QA-12 | Flip a `ready` recommendation → `CHG-n`, new enum in frontmatter and manifest |

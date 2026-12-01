@@ -14,8 +14,8 @@ alwaysApply: true
   - `note/YYYY-MM-DD/manifest.json`
 - Same day, another topic → `note/YYYY-MM-DD-{suffix}/`
 - Continuing the same topic on a later day → **reuse the original folder** (match `Note folder:`, `topic`, or suffix). Do not create a new dated folder that drops the chain.
-- Always declare **Note folder** and announce that path **before** writing files.
-- If there is no workspace, or the write/read-back fails, deliver the answer in chat and say it was **not saved**. Do not claim a save you did not verify.
+- Persist when you can: announce **Note folder** only before a real write. If there is no workspace, or the write/read-back fails, deliver the answer in chat and say it was **not saved**. Do not claim a save you did not verify.
+- Change impact: changing the meaning of a note that is `ready` or already used downstream → add a change row (BA `CR-n`; SA/Dev/QA note-local `CHG-n`), set that note `draft`, name the downstream roles to re-read, and mark their manifest status `draft` when they used the old meaning. Never renumber old IDs; only QA rewrites `recommendation`.
 - BA may set optional `bo_ids` and `br_ids` (same IDs as the brief). Merges must preserve them. `BR-n` is a business requirement; business rules stay `RULE-n` in the brief body.
 - Resolve by **topic match**, not "exactly one folder today". Several matches or a single folder that is a different topic → list paths and ask; do not guess.
 - Role skills (`use-ba` / `use-sa` / `use-dev` / `use-qa`) persist automatically; do not wait for the user to say “save”.

@@ -22,6 +22,15 @@ flowchart LR
 |-----------|----------------|--------------|
 | | | |
 
+### Reuse
+| Need (from Must ACs) | Existing to extend | New piece | Why existing is not enough |
+|----------------------|--------------------|-----------|----------------------------|
+| | | none / name | or: greenfield — none |
+
+Prefer a row that extends an existing module, service, table, or endpoint family. A blank "Existing to extend" on a non-greenfield system needs a reason. Do not add a shared/common platform row unless two Must callers need it now, or an ADR says why.
+
+Function-level utils and DRY in code are out of scope here — Dev owns those.
+
 ### Dependencies
 | From | To | Sync or async | Why |
 |------|----|---------------|-----|

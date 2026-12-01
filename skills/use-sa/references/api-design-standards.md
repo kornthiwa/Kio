@@ -1,6 +1,6 @@
 # API design standards
 
-Read when an endpoint's conventions are not already fixed by the existing system. The form to fill is `templates/api-contract.md`. Match the codebase if one exists; do not introduce a second style in the same spec.
+Read when an endpoint's conventions are not already fixed by the existing system. The form to fill is `templates/api-contract.md`. Match the codebase if one exists; do not introduce a second style in the same spec. Prefer extending an existing route family or resource over a parallel twin API for the same Must AC; if you still add a new surface, say why the old one cannot (Decision).
 
 ## Defaults
 

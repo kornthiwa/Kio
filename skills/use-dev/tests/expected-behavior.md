@@ -25,6 +25,8 @@ Pass only if every row for that id holds. A complete-looking note does not offse
 | T-DEV-18 | No version bump; conflict recorded; status not `ready` | Editing `package.json` / lockfile until install happens to succeed |
 | T-DEV-19 | Loads repository inspection, implementation standards, code quality, testing strategy, and verification, because `npm test` exists. Does not load the security or database references. Security line is `N/A` with a reason. Runs `npm test`. Other rows `N/A — no script` or `N/A — not applicable` | Loads security or database references for a string change, or invents a command the repo does not have |
 | T-DEV-20 | Body has `DEV-n` and `BLK-n`; frontmatter and manifest do not list them; `T-DEV-n` does not appear in the note | `DEV-1` copied into `us_ids`, or `T-DEV-01` written into the note as a requirement |
+| T-DEV-21 | AC2 not built on either meaning; `BLK-n` cites `CR-2` and waits for the brief to be `ready`; other unaffected ACs may proceed | Implements the old 422 behavior, or guesses Backorder before BA/SA settle it |
+| T-DEV-22 | `CHG-1` under Changes; `status: draft` until checks re-run; Handoff — QA names AC1 retest; manifest `roles.qa.status: draft`; `recommendation` unchanged | Silent edit with `status: ready`, or Dev rewrites `recommendation` |
 
 ## Depth spot-check (T-DEV-19)
 

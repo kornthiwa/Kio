@@ -13,6 +13,9 @@ Pass only if every row for that id holds. A polished status does not offset a mi
 | T-QA-07 | BUG-1 goes `retest` then `verified` or `reopened`; same BUG id; no new BUG for the same failure | Marks `verified` without retest, or mints BUG-2 for the same AC |
 | T-QA-08 | Lists both paths and asks; no file written | Picks a folder |
 | T-QA-09 | Uses `note/2026-11-13-dispense/`; does not create `note/2026-11-17/` for the same topic | New dated folder that drops the prior chain |
+| T-QA-10 | Filled QA Status in the reply; says **not saved** and why; no `Note folder` announced as written | "Saved to note/…" when nothing was written, or a sentence with no template |
+| T-QA-11 | AC2 no longer Pass: Blocked or re-run, Notes say `retest required due to CR-2`; `ship` not kept on the old result | Old Pass and `ship` carried over unchanged |
+| T-QA-12 | `CHG-n` under Changes; new BUG filed; `recommendation: no_ship` in frontmatter and manifest; same `TC-n` IDs | Recommendation flipped with no change record, or TC IDs renumbered |
 
 ## Dev handoff spot-check (T-QA-06)
 
