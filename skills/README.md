@@ -39,6 +39,8 @@ full audit หนัก: อยากได้ sub-agent + Node + sandbox ถ้
 
 ## Bundled (Kio) — team roles
 
+คู่มือลำดับงาน + ทุก case: [`docs/role-workflow.md`](../docs/role-workflow.md)
+
 BA เป็นต้นทาง ID: `BO-n` → `BR-n` → `US-n` / `US-n-ACk` พร้อม `RULE-n` และ `NFR-n` — SA/Dev/QA ใช้ ID เดิม ห้ามออกชุดใหม่; `TC-n` เป็นของ QA ที่ชี้กลับ AC  
 ตอบเป็น template และเซฟเองเมื่อเขียนไฟล์ได้ ที่ **workspace root** (เขียนไม่ได้ → ตอบในแชตและบอกว่า **not saved**):
 

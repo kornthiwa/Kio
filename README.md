@@ -79,7 +79,7 @@ Kio
 
 - `use-ba` · `use-sa` · `use-dev` · `use-qa` · `summarize-notes`
 
-รายละเอียดใน [`skills/README.md`](./skills/README.md)
+รายละเอียดใน [`skills/README.md`](./skills/README.md) · ลำดับงานและทุก case ใน [`docs/role-workflow.md`](./docs/role-workflow.md)
 
 ## เพิ่มของใหม่
 
