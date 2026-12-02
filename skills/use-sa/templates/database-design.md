@@ -13,7 +13,8 @@ States in Approved must match Draft. A new state here is a new Decision, or it d
 ```markdown
 ## Data model — Approved
 
-### Entity: <Name>
+### DATA-n Entity: <Name>
+- Owner component: (the only component that writes it)
 | Field | Type | Null | Key | Constraint | Notes |
 |-------|------|------|-----|------------|-------|
 | id | | no | PK | | |

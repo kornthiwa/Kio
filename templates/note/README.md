@@ -29,7 +29,9 @@ Each skill keeps its own copy so it works without this folder installed. Change 
 
 ## IDs
 
-Always hyphenated: `BO-1` `BR-1` `RULE-1` `NFR-1` `US-1` `US-1-AC1` `CR-1` `A-1` `Q-1` `EX-1` (BA) · `D-1` `ADR-1` (SA) · `DEV-1` `BLK-1` (Dev) · `TC-01` `BUG-1` `GAP-1` (QA) · `CHG-1` (SA/Dev/QA, note-local).
+Always hyphenated: `BO-1` `BR-1` `RULE-1` `NFR-1` `US-1` `US-1-AC1` `CR-1` `A-1` `Q-1` `EX-1` (BA) · `D-1` `ADR-1` (SA) · `API-1` `DATA-1` `SEC-1` `INT-1` `F-1` (SA, optional, spec-local) · `ARCH-1` (SA, project principles in the `architecture-constitution` topic only) · `DEV-1` `BLK-1` (Dev) · `TC-01` `BUG-1` `GAP-1` (QA) · `CHG-1` (SA/Dev/QA, note-local).
+
+`BR` is a business **requirement**; business rules are `RULE`. Spec-local and note-local IDs never go into `us_ids`, `bo_ids`, or `br_ids`.
 
 ## Frontmatter (every role file)
 

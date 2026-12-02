@@ -35,7 +35,8 @@ Omit rows you do not use. 422 vs 409 is a Decision even when the BA AC says "rej
 - Rate limit: N/A for a single internal caller; a Decision if the API is public or multi-tenant
 - Auth: scheme + who may call. Mapping a BA actor to a role is a Decision
 
-### <METHOD> <path>
+### API-n <METHOD> <path>
+- Owner component:
 - Auth:
 - Path / query / headers:
 - Body fields: name, type, required, validation
@@ -44,6 +45,8 @@ Omit rows you do not use. 422 vs 409 is a Decision even when the BA AC says "rej
 - Idempotency: required key / natural key / not required — Decision, or N/A for a pure read. Money, inventory, and clinical creates must record a choice; do not leave them blank
 - Covers: US-?-AC?
 ```
+
+`API-n` is optional on Quick; use it when Dev or QA will cite the contract. Brownfield: say whether the block is an existing contract (unchanged / extended compatibly / breaking — breaking needs an ADR) or a new one.
 
 A BA AC that says "the system rejects" is covered by the error row's *when* clause. The HTTP number and `code` string stay in the Decision column.
 

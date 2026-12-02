@@ -5,7 +5,7 @@ Use when P1-INT triggers (external system and Deep, or the user asks). On Quick,
 One block per external system. This is the contract Dev codes against and QA fails when the dependency misbehaves. It is not a second copy of the BA integration name.
 
 ```markdown
-## Integration — <system name>
+## INT-n Integration — <system name>
 
 - Direction: we call them / they call us / both
 - Style: sync API / event — Decision or ADR
